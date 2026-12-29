@@ -44,6 +44,7 @@ function msg(e){const [s,m,v]=e.data,c=s&0xf0;if(c===0x90&&v>0){S.keys.add(m);S.
 else if(c===0x80||(c===0x90&&v===0)){S.down.delete(m);const k=key(m);k&&k.classList.remove('hit')}
 else if(c===0xb0&&m===64&&v>0&&!S.pedal){S.pedal=true;draw()}}
 $('start').onclick=async()=>{if(!navigator.requestMIDIAccess){S.api=false;return draw()}
+$('start').textContent='Start again';$('head').textContent='Asking to use your piano.';$('msg').textContent='If a box appears, choose Allow. If nothing happens, reload the page and press Start once more.';
 try{const a=await navigator.requestMIDIAccess();S.api=true;const hook=()=>{const l=[...a.inputs.values()].filter(p=>p.state!=='disconnected');l.forEach(p=>p.onmidimessage=msg);S.ports=l.map(p=>p.name||'unnamed piano');draw()};a.onstatechange=hook;hook();$('start').hidden=true}
 catch(e){S.api=false;S.err='The browser said: '+(e&&e.name||'unknown error')+'. If it asked for permission and you said no, reload and allow it.';draw()}};
 const report=()=>{let store=false;try{localStorage.setItem('pc','1');store=localStorage.getItem('pc')==='1';localStorage.removeItem('pc')}catch(e){}
