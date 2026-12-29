@@ -13,7 +13,7 @@ button.go{background:var(--deep);color:#fff}button:focus-visible{outline:4px sol
 #now{font:400 clamp(70px,17vw,170px)/1 Georgia,serif;color:var(--deep);min-height:1.05em;margin-top:18px}
 ul{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:10px}li{display:grid;grid-template-columns:36px 1fr;align-items:baseline}
 li::before{content:"○";color:var(--soft);font-weight:700}li.y::before{content:"✓";color:var(--ok)}li.n::before{content:"✕";color:#b3261e}
-#kb{display:block;width:100%;height:clamp(110px,20vh,200px);background:#152c2f}#kb rect{stroke:#152c2f;stroke-width:.6}.w{fill:#fff}.b{fill:#152c2f}#kb .hit{fill:var(--hit)}#kb .seen.w{fill:#cfe6e1}
+#kb{display:block;width:100%;height:clamp(110px,20vh,200px);background:#152c2f}#kb rect{stroke:#152c2f;stroke-width:.6}.w{fill:#fff}.b{fill:#152c2f}#kb .seen.w{fill:#cfe6e1}#kb .seen.b{fill:#3f8a86}#kb .hit.w,#kb .hit.b{fill:var(--hit)}
 [hidden]{display:none!important}
 #list{gap:8px}#note{font-size:18px;line-height:1.35;user-select:text;-webkit-user-select:text}
 /* on its side: words and buttons left, checklist right, everything on one screen */
@@ -50,7 +50,7 @@ $('note').hidden=!S.err;$('note').textContent=S.err}
 function msg(e){const [s,m,v]=e.data,c=s&0xf0;if(c===0x90&&v>0){S.keys.add(m);S.down.add(m);S.chord=Math.max(S.chord,S.down.size);S.soft=Math.min(S.soft,v);S.loud=Math.max(S.loud,v);$('now').hidden=false;$('now').textContent=NAMES[m%12];const k=key(m);k&&k.classList.add('hit','seen');draw()}
 else if(c===0x80||(c===0x90&&v===0)){S.down.delete(m);const k=key(m);k&&k.classList.remove('hit')}
 else if(c===0xb0&&m===64&&v>0&&!S.pedal){S.pedal=true;draw()}}
-const example=location.hash==='#example',pretend=()=>{const p={name:'Pretend piano',state:'connected'},a={inputs:new Map([[1,p]])};setTimeout(()=>[[144,60,30],[144,64,90],[144,67,112],[176,64,127],[128,60,0]].forEach(d=>p.onmidimessage({data:d})),50);return a};
+const example=location.hash==='#example',pretend=()=>{const p={name:'Pretend piano',state:'connected'},a={inputs:new Map([[1,p]])};setTimeout(()=>[[144,60,30],[144,64,90],[144,67,112],[144,70,80],[176,64,127],[128,60,0]].forEach(d=>p.onmidimessage({data:d})),50);return a};
 $('start').onclick=async()=>{if(!example&&!navigator.requestMIDIAccess){S.api=false;return draw()}
 $('start').textContent='Start again';$('head').textContent='Asking to use your piano.';$('msg').textContent='If a box appears, choose Allow. If nothing happens, reload the page and press Start once more.';
 try{const a=example?pretend():await navigator.requestMIDIAccess();S.api=true;const hook=()=>{const l=[...a.inputs.values()].filter(p=>p.state!=='disconnected');l.forEach(p=>p.onmidimessage=msg);S.ports=l.map(p=>p.name||'unnamed piano');if(!l.length){S.down.clear();$('kb').querySelectorAll('.hit').forEach(k=>k.classList.remove('hit'))}draw()};a.onstatechange=hook;hook();$('start').hidden=true}
