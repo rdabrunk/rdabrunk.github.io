@@ -1,4 +1,7 @@
 [
+  { "skill": "Your hands on the keys", "why": "Which finger plays what, and how the hand gets around. Everything after this uses it.",
+    "prep": { "id": "fivekeys", "kind": "Practice", "title": "Five keys, five fingers", "ready": true, "note": "Finger numbers, and why a gap on the page is a gap in your hand." },
+    "piece": { "id": "moving", "kind": "Practice", "title": "Moving the hand", "ready": true, "note": "What to do when the tune runs past your five fingers." } },
   { "skill": "Reading the staff", "why": "The rest of the path stands on this, so a few fresh bars come back before every piece.",
     "prep": { "id": "landmarks", "kind": "Reading", "title": "Landmarks and gaps", "ready": true, "note": "A handful of notes you know by sight, and the distance to the next one." },
     "piece": { "id": "gymnopedie", "by": "Satie", "title": "Gymnopédie No. 1, the opening", "note": "Two sharps, very slow. Soft seventh chords and long pedal, close to kno’s color." } },

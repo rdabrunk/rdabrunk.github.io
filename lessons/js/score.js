@@ -3,7 +3,7 @@ const NS = 'http://www.w3.org/2000/svg';
 export class Score {
   constructor(host) { this.host = host; this.marks = new Map(); }
   async load(base) {
-    const get = f => fetch(`${base}/${f}`);
+    const get = f => fetch(`${base}/${f}`, { cache: 'no-cache' });
     const [tall, wide, bars] = await Promise.all([get('tall.svg').then(r => r.text()), get('wide.svg').then(r => r.text()), get('bars.json').then(r => r.json())]);
     this.art = { tall, wide }; this.bars = bars; this.shape = null;
   }

@@ -1,5 +1,6 @@
 // Reading by landmarks and gaps: what to say about a note, which gaps slow you down, and bars nobody has seen before.
-import { letter } from './staff.js';
+import { letter, line, pitch } from './staff.js';
+import { suggest } from './fingers.js';
 const GAP = ['the same note', 'a step', 'a third', 'a fourth', 'a fifth', 'a sixth', 'a seventh', 'an octave'];
 const MANY = ['Repeated notes', 'Steps', 'Thirds', 'Fourths', 'Fifths', 'Sixths', 'Sevenths', 'Octaves'];
 const MARKS = [[32, 'treble G, where the clef curls'], [24, 'bass F, between the clef’s dots'], [28, 'middle C'], [35, 'treble C, third space up'], [21, 'bass C, third space down']];
@@ -47,5 +48,25 @@ export function fresh(lean = null, random = Math.random) {
     const up = split ? draw(l, 18, 27, d => tone(d) && d !== l && reach(d), 0) : l;
     const L = split ? `${name(l)}/2 ${name(up)}/2` : `${name(l)}/1`; l = up; music.push({ R: R.join(' '), L });
   });
+  return { music: fingered(music), loose: true };
+}
+function fingered(music) { // add suggested fingers to each hand's line
+  const out = music.map(b => ({ ...b }));
+  for (const h of ['R', 'L']) {
+    const all = music.flatMap((b, i) => (b[h] || '').split(' ').filter(t => t && t[0] !== 'r').map(t => ({ i, t, at: line(t.slice(0, 2)), p: pitch(line(t.slice(0, 2))), d: 1 / Number(t.split('/')[1]) }))), f = suggest(all, h); let k = 0;
+    out.forEach(b => { if (b[h]) b[h] = b[h].split(' ').map(t => (t[0] === 'r' ? t : `${t}-${f[k++]}`)).join(' '); });
+  }
+  return out;
+}
+// Bars that stay inside five keys: two for the right hand, two for the left, each hand somewhere new.
+export function five(random = Math.random) {
+  const pick = a => a[Math.floor(random() * a.length)], music = [];
+  for (const h of ['R', 'L']) {
+    const thumb = h === 'R' ? pick([28, 29, 31, 32, 33]) : pick([25, 26, 28, 24, 22]), finger = f => h === 'R' ? thumb + f - 1 : thumb - f + 1;
+    let f = pick([1, 3, 5]); const used = new Set([f]), next = () => { const o = [1, 2, 3, 4, 5].filter(x => x !== f), w = o.map(x => [0, 5, 4, 1.5, 1.5][Math.abs(x - f)] * (used.has(x) ? 1 : 1.6)); let r = random() * w.reduce((a, b) => a + b, 0); f = o.find((_, i) => (r -= w[i]) <= 0) || o.at(-1); used.add(f); return f; };
+    let first = true; const note = (v, x) => `${name(finger(x))}/${v}-${x}`, a = pick([[4, 4, 4, 4], [2, 4, 4], [4, 4, 2]]).map(v => { const x = first ? f : next(); first = false; return note(v, x); }), b = [note(4, next()), note(4, next())];
+    const missing = [1, 5].filter(x => !used.has(x)), end = missing.length ? missing[0] : pick([1, 5, 3].filter(x => x !== f)); // the bars show at least one edge of the hand
+    b.push(note(2, end)); for (const bar of [a, b]) music.push({ [h]: bar.join(' ') });
+  }
   return { music };
 }

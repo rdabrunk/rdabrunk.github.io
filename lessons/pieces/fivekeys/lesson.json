@@ -1,0 +1,14 @@
+{
+  "kind": "reading",
+  "title": "Five keys, five fingers",
+  "by": "Your hands",
+  "credit": "Exercises written for this app.",
+  "steps": [
+    {"title": "Every finger has a number", "fingers": "all", "text": "Thumbs are 1 and little fingers are 5, on both hands. Put the right thumb on middle C and rest one finger on each white key. The left little finger goes on the C below. The piano can’t tell which finger plays, so that part is yours to watch.", "music": [{"R": "C4/4-1 D4/4-2 E4/4-3 F4/4-4"}, {"R": "G4/4-5 E4/4-3 C4/2-1"}, {"L": "C3/4-5 D3/4-4 E3/4-3 F3/4-2"}, {"L": "G3/4-1 E3/4-3 C3/2-5"}]},
+    {"title": "A step is the next finger", "fingers": "all", "text": "When the next note is a step away, the next finger plays it. The hand stays still. Keep the fingers curved, and close to the keys they aren’t playing.", "music": [{"R": "E4/4-3 D4/4-2 E4/4-3 F4/4-4"}, {"R": "G4/4-5 F4/4-4 E4/2-3"}, {"L": "E3/4-3 F3/4-2 E3/4-3 D3/4-4"}, {"L": "C3/4-5 D3/4-4 E3/2-3"}]},
+    {"title": "Skip a key, skip a finger", "fingers": "all", "text": "A third misses one key, so it misses one finger: 1 to 3, 2 to 4, or 3 to 5. A fifth goes from 1 to 5. The gap on the page is the gap in your hand.", "music": [{"R": "C4/4-1 E4/4-3 D4/4-2 F4/4-4"}, {"R": "E4/4-3 G4/4-5 C4/2-1"}, {"L": "C3/4-5 E3/4-3 D3/4-4 F3/4-2"}, {"L": "E3/4-3 G3/4-1 C3/2-5"}]},
+    {"title": "The hand can start anywhere", "text": "Find the lowest and highest notes first. If they fit inside five keys, put the right thumb on the lowest and leave the hand there. These bars run from F up to C. From here on, a number shows only where the hand starts or moves.", "music": [{"R": "F4/4-1 G4/4-2 A4/4-3 C5/4-5"}, {"R": "B4/4-4 A4/4-3 G4/2-2"}, {"R": "C5/4-5 A4/4-3 B4/4-4 G4/4-2"}, {"R": "A4/4-3 G4/4-2 F4/2-1"}]},
+    {"title": "Left hand, from the top", "text": "The left thumb sits on the highest note, so find that one first. These bars run from middle C down to F.", "music": [{"L": "C4/4-1 B3/4-2 A3/4-3 G3/4-4"}, {"L": "A3/4-3 C4/4-1 B3/2-2"}, {"L": "G3/4-4 B3/4-2 A3/4-3 F3/4-5"}, {"L": "G3/4-4 A3/4-3 F3/2-5"}]},
+    {"title": "Set your own hand", "make": "five", "fingers": "none", "text": "New bars each time, two for each hand, with no numbers. Find the lowest and highest notes, set the hand, then play without moving it. Press Fingers to check."}
+  ]
+}

@@ -6,7 +6,23 @@
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
 <title>Piano lessons</title>
-<link rel="stylesheet" href="style.css">
+<script type="importmap">{
+ "imports": {
+  "./js/app.js": "./js/app.js?v=e8056522",
+  "./js/fingers.js": "./js/fingers.js?v=e8056522",
+  "./js/follow.js": "./js/follow.js?v=e8056522",
+  "./js/glyphs.js": "./js/glyphs.js?v=e8056522",
+  "./js/keys.js": "./js/keys.js?v=e8056522",
+  "./js/piano.js": "./js/piano.js?v=e8056522",
+  "./js/reading.js": "./js/reading.js?v=e8056522",
+  "./js/score.js": "./js/score.js?v=e8056522",
+  "./js/sound.js": "./js/sound.js?v=e8056522",
+  "./js/staff.js": "./js/staff.js?v=e8056522",
+  "./js/store.js": "./js/store.js?v=e8056522",
+  "./js/theory.js": "./js/theory.js?v=e8056522"
+ }
+}</script>
+<link rel="stylesheet" href="style.css?v=e8056522">
 </head>
 <body>
 <div id="path" class="screen" hidden>
@@ -30,7 +46,8 @@
     <button id="hear" type="button">Hear it</button>
     <button id="fresh" type="button" hidden>New bars</button>
     <button id="names" type="button" aria-pressed="false" hidden>Names</button>
-    <button id="showkeys" type="button">Show keys</button>
+    <button id="fingers" type="button" aria-pressed="false" hidden>Fingers</button>
+    <button id="showkeys" type="button" aria-pressed="false">Keys</button>
     <button id="answer" type="button" hidden>Show me</button>
     <p id="heard" aria-live="off"></p>
     <button id="next" class="main" type="button">Next</button>
@@ -38,6 +55,6 @@
   <p id="credit"></p>
 </div>
 <p id="say" role="status"></p>
-<script type="module" src="js/app.js"></script>
+<script type="module" src="js/app.js?v=e8056522"></script>
 </body>
 </html>

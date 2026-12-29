@@ -1,22 +1,23 @@
 // Draws short exercises on a grand staff, so bars can be made fresh. Same interface as Score.
 import { GLYPHS } from './glyphs.js';
+import { home } from './fingers.js';
 const NS = 'http://www.w3.org/2000/svg', LETTERS = 'CDEFGAB', SEMI = [0, 2, 4, 5, 7, 9, 11];
 const SHARPS = [3, 0, 4, 1, 5, 2, 6]; // F C G D A E B, as letter numbers
 export const line = name => { const m = /^([A-G])(-?\d)$/.exec(name); return Number(m[2]) * 7 + LETTERS.indexOf(m[1]); }; // place on the staff, counting letters from C0
 export const letter = d => LETTERS[((d % 7) + 7) % 7];
 export const pitch = (d, sharps = 0) => (Math.floor(d / 7) + 1) * 12 + SEMI[d % 7] + (SHARPS.slice(0, sharps).includes(d % 7) ? 1 : 0);
 
-// "G4/4 A4/8 r/4": letter and octave (the key supplies the sharps), then the length as a fraction of a whole note; "." adds half.
+// "G4/4 A4/8 r/4": letter and octave (the key supplies the sharps), then the length as a fraction of a whole note; "." adds half; "-2" is the finger.
 export function parse(step) {
   const sharps = step.sharps || 0, [beats, unit] = step.time || [4, 4], len = beats / unit, notes = [], rests = [];
   step.music.forEach((bar, b) => {
     for (const h of ['R', 'L']) {
       let t = b * len; if (!bar[h]) { if (!step.quiet) rests.push({ time: t, h, d: len, bar: b + 1, whole: true }); continue; }
       for (const tok of bar[h].split(' ')) {
-        const m = /^(r|[A-G]\d)\/(\d+)(\.?)$/.exec(tok); if (!m) throw new Error(`can't read ${tok}`);
+        const m = /^(r|[A-G]\d)\/(\d+)(\.?)(?:-([1-5]))?$/.exec(tok); if (!m) throw new Error(`can't read ${tok}`);
         const d = (m[3] ? 1.5 : 1) / Number(m[2]);
         if (m[1] === 'r') rests.push({ time: t, h, d, bar: b + 1 });
-        else { const at = line(m[1]); notes.push({ t: String(Math.round(t * 1e4) / 1e4), time: t, h, d, bar: b + 1, beat: Math.round((t - b * len) * unit) + 1, at, p: pitch(at, sharps), grace: false }); }
+        else { const at = line(m[1]); notes.push({ t: String(Math.round(t * 1e4) / 1e4), time: t, h, d, bar: b + 1, beat: Math.round((t - b * len) * unit) + 1, at, p: pitch(at, sharps), grace: false, f: Number(m[4]) || 0 }); }
         t += d;
       }
       if (Math.abs(t - (b + 1) * len) > 1e-6) throw new Error(`bar ${b + 1} ${h} is ${t - b * len}, not ${len}`);
@@ -24,12 +25,15 @@ export function parse(step) {
   });
   notes.sort((a, b) => a.time - b.time || a.at - b.at).forEach((n, i) => { n.i = i; });
   // The gap from the note before in the same hand, counted in staff places
-  const last = {}; for (const n of notes) { n.gap = last[n.h] ? n.at - last[n.h].at : null; n.from = last[n.h] || null; last[n.h] = n; }
+  const last = {}; for (const n of notes) { n.gap = last[n.h] ? n.at - last[n.h].at : null; n.from = last[n.h] || null; 
+    last[n.h] = n; }
+  // moved: the hand starts here, or has just travelled. In made-up bars, opening by a single key doesn't count.
+  const at = {}; for (const n of notes) if (n.f) { const x = home(n), y = n.from; n.moved = at[n.h] == null || Math.abs(x - at[n.h]) > (step.loose ? 1 : 0) || (y && y.at === n.at && y.f !== n.f); if (n.moved) at[n.h] = x; }
   return { notes, rests, bars: step.music.length, len, beats, unit, sharps };
 }
 
 export class Staff {
-  constructor(host) { this.host = host; this.marks = new Map(); this.names = false; }
+  constructor(host) { this.host = host; this.marks = new Map(); this.names = false; this.fingers = 'some'; }
   load(step) { this.piece = parse(step); this.marks.clear(); this.shape = null; return this.piece.notes; }
   draw(shape) {
     if (shape === this.shape) return false;
@@ -37,7 +41,7 @@ export class Staff {
     const W = shape === 'wide' ? 92 : 62, rows = Math.ceil(bars / per), out = [];
     // Leave room above and below for ledger lines
     const top = Math.max(38, ...notes.filter(n => n.h === 'R').map(n => n.at)), low = Math.min(18, ...notes.filter(n => n.h === 'L').map(n => n.at));
-    const above = (top - 38) / 2 + 2.6, gap = 6.5, below = (18 - low) / 2 + 2.6, H = above + 4 + gap + 4 + below;
+    const room = notes.some(n => n.f) ? 2 : 0, above = (top - 38) / 2 + 2.6 + room, gap = 6.5, below = (18 - low) / 2 + 2.6 + room, H = above + 4 + gap + 4 + below;
     const g = (name, x, y, attrs = '') => `<g${attrs}><path transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(.004 -.004)" d="${GLYPHS[name]}"/></g>`;
     const ln = (x1, y1, x2, y2, w) => `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke-width="${w}"/>`;
     this.heads = new Map(); const y0 = r => r * (H + 1.5) + above;
@@ -65,16 +69,18 @@ export class Staff {
             out.push(`<text class="name" x="${(cx + wide / 2).toFixed(2)}" y="${h === 'R' ? T - above + 1.5 : B + 4 + below - .4}" text-anchor="middle" font-size="1.9">${letter(n.at)}${SHARPS.slice(0, sharps).includes(n.at % 7) ? '♯' : ''}</text>`);
             if (n.d < 1 && n.d !== 1 / 8) { const up = n.at < mid; out.push(up ? ln(cx + wide - .08, y - .15, cx + wide - .08, y - 3.5, .16) : ln(cx + .08, y + .15, cx + .08, y + 3.5, .16)); }
           }
+          const ends = new Map(mine.map(n => { const y = yOf(n), stem = n.d < 1 ? 3.5 : 0, up = n.at < mid; return [n, [y - (up ? stem : 0), y + (up ? 0 : stem)]]; }));
           for (const pair of beams.values()) {
-            const up = pair.reduce((s, n) => s + n.at, 0) / pair.length < mid, ys = pair.map(yOf), end = up ? Math.min(...ys) - 3.2 : Math.max(...ys) + 3.2;
+            const up = pair.reduce((s, n) => s + n.at, 0) / pair.length < mid, ys = pair.map(yOf), end = up ? Math.min(...ys) - 3.2 : Math.max(...ys) + 3.2; pair.forEach((n, i) => ends.set(n, up ? [end, ys[i]] : [ys[i], end]));
             const xs = pair.map(n => X(n.time) + (up ? 1.22 : .08)); pair.forEach((n, i) => out.push(ln(xs[i], ys[i], xs[i], end, .16)));
             out.push(`<rect x="${(xs[0] - .08).toFixed(2)}" y="${(up ? end : end - .5).toFixed(2)}" width="${(xs.at(-1) - xs[0] + .16).toFixed(2)}" height=".5"/>`);
           }
+          for (const n of mine) if (n.f) { const [hi, lo] = ends.get(n); out.push(`<text class="finger${n.moved ? ' moved' : ''}" x="${(X(n.time) + .65).toFixed(2)}" y="${(h === 'R' ? Math.min(T, hi - .3) - .7 : Math.max(B + 4, lo + .3) + 2).toFixed(2)}" text-anchor="middle" font-size="1.9">${n.f}</text>`); }
         }
       }
     }
     this.host.innerHTML = `<svg xmlns="${NS}" viewBox="0 0 ${W} ${(rows * (H + 1.5) - 1.5).toFixed(2)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Sheet music" class="fresh" fill="currentColor" stroke="none"><g stroke="currentColor">${out.filter(s => s.startsWith('<line')).join('')}</g>${out.filter(s => !s.startsWith('<line')).join('')}</svg>`;
-    this.svg = this.host.querySelector('svg'); this.svg.classList.toggle('named', this.names);
+    this.svg = this.host.querySelector('svg'); this.svg.classList.toggle('named', this.names); this.svg.dataset.fingers = this.fingers;
     for (const e of this.svg.querySelectorAll('g.n')) this.heads.set(`${e.dataset.t}|0|${e.dataset.p}`, [e]);
     const old = [...this.marks]; this.marks.clear(); for (const [k, c] of old) this.paint(k, c);
     return true;
@@ -84,5 +90,6 @@ export class Staff {
   set(n, c) { this.paint(Staff.key(n), c); }
   clear() { for (const k of [...this.marks.keys()]) this.paint(k, null); }
   frame() {}
+  number(which) { this.fingers = which; if (this.svg) this.svg.dataset.fingers = which; } // all, some (only where the hand moves) or none
   show(names) { this.names = names; this.svg?.classList.toggle('named', names); }
 }

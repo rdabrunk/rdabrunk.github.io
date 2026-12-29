@@ -36,7 +36,7 @@ h1,h2{font-family:var(--serif);font-weight:400;line-height:1.15;text-wrap:balanc
 #score g.n.want,#score g.n.want *{color:var(--mark);fill:var(--mark)}
 #score g.n.done,#score g.n.done *{color:light-dark(#1f8f88,#4fc4b8);fill:light-dark(#1f8f88,#4fc4b8)}
 #score g.n.point,#score g.n.point *{color:light-dark(#b0651a,#f0b25c);fill:light-dark(#b0651a,#f0b25c)}
-#score .name{display:none;fill:var(--teal);font-family:inherit;font-weight:600}#score .named .name{display:block}#score svg.fresh{padding:0 6px}
+#score .name{display:none;fill:var(--teal);font-family:inherit;font-weight:600}#score .named .name{display:block}#score .finger{display:none;fill:var(--ink)}#score [data-fingers=all] .finger,#score [data-fingers=some] .finger.moved{display:block}#score svg.fresh{padding:0 6px}
 #strip{position:relative;height:150px;flex:none;margin:6px 0;touch-action:none;-webkit-user-select:none;user-select:none}
 #strip button{position:absolute;top:0;height:100%;padding:0;min-height:0;border-radius:0 0 7px 7px;border:1px solid #9fb5b1;background:#fff}
 #strip .bk{height:60%;background:#152c2f;border-color:#152c2f;z-index:1}#strip .on{background:#ff7a5f}
