@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light;--deep:#0e4a50;--ink:#11282b;--soft:#4b6265;--hit:#ff7a5f;--ok:#1f7f57}
-*{box-sizing:border-box;min-width:0}html,body{height:100%}
-body{margin:0;background:#fff;color:var(--ink);font:20px/1.4 system-ui,-apple-system,sans-serif;display:grid;grid-template-rows:1fr auto}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}body{height:100dvh}
+body{margin:0;background:#fff;color:var(--ink);font:20px/1.4 system-ui,-apple-system,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto}
 main{padding:clamp(20px,5vw,56px);max-width:1000px;width:100%;margin:auto}
 h1{font:400 clamp(34px,6.5vw,64px)/1.08 Georgia,serif;margin:0;text-wrap:balance}
 p{margin:14px 0 0;max-width:38em}.soft{color:var(--soft)}
@@ -15,11 +15,18 @@ ul{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:10px}li{display:gr
 li::before{content:"○";color:var(--soft);font-weight:700}li.y::before{content:"✓";color:var(--ok)}li.n::before{content:"✕";color:#b3261e}
 #kb{display:block;width:100%;height:clamp(110px,20vh,200px);background:#152c2f}#kb rect{stroke:#152c2f;stroke-width:.6}.w{fill:#fff}.b{fill:#152c2f}#kb .hit{fill:var(--hit)}#kb .seen.w{fill:#cfe6e1}
 [hidden]{display:none!important}
+#list{gap:8px}#note{font-size:18px;line-height:1.35;user-select:text;-webkit-user-select:text}
+/* on its side: words and buttons left, checklist right, everything on one screen */
+@media (orientation:landscape) and (min-width:700px){
+main{max-width:1240px;padding:clamp(14px,3.4vh,40px) clamp(24px,4vw,56px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+main:not(.on){grid-template-columns:minmax(0,1fr);max-width:900px}
+h1{font-size:clamp(34px,6.6vh,60px)}p{margin-top:10px}#now{font-size:clamp(70px,16vh,150px);margin-top:10px}button{margin-top:16px}#list{margin:0}
+#kb{height:clamp(96px,19vh,190px)}}
 </style></head><body>
-<main><h1 id="head">Can this iPad hear your piano?</h1><p id="msg">Connect the piano with its USB cable, switch it on, then press Start.</p>
+<main id="main"><div><h1 id="head">Can this iPad hear your piano?</h1><p id="msg">Connect the piano with its USB cable, switch it on, then press Start.</p>
 <div id="now" aria-live="polite" hidden></div>
 <button class="go" id="start">Start</button><button id="copy" hidden>Copy the result</button>
-<ul id="list" hidden></ul><p class="soft" id="note" hidden></p></main>
+</div><div><ul id="list" hidden></ul><p class="soft" id="note" hidden></p></div></main>
 <svg id="kb" viewBox="0 0 520 60" preserveAspectRatio="none" role="img" aria-label="An 88-key piano that lights up as you play"></svg>
 <script>{
 const $=i=>document.getElementById(i),NAMES=['C','C♯ / D♭','D','D♯ / E♭','E','F','F♯ / G♭','G','G♯ / A♭','A','A♯ / B♭','B'];
@@ -34,7 +41,7 @@ function draw(){const rows=[
 [S.loud-S.soft>35?1:0,S.loud-S.soft>35?'Hears soft and loud':'Play one key softly, then one firmly'],
 [S.pedal?1:0,S.pedal?'Hears the right pedal':'Press the right pedal (skip this if you have none)']];
 $('list').innerHTML=rows.map(([s])=>`<li class="${s>0?'y':s<0?'n':''}"></li>`).join('');[...$('list').children].forEach((l,i)=>{const t=document.createElement('span');t.textContent=rows[i][1];l.append(t)});
-$('list').hidden=S.api===null;$('copy').hidden=S.api===null;
+$('main').classList.toggle('on',S.api!==null);$('list').hidden=S.api===null;$('copy').hidden=S.api===null;
 if(S.keys.size){$('head').textContent='Yes, it hears you.';$('msg').textContent='Try the rest of the list, then copy the result.'}
 else if(S.ports.length){$('head').textContent='Your piano is connected.';$('msg').textContent='Play any key.'}
 else if(S.api){$('head').textContent='No piano found yet.';$('msg').textContent='Check the cable and that the piano is on. This page notices when it appears.'}
@@ -43,11 +50,12 @@ $('note').hidden=!S.err;$('note').textContent=S.err}
 function msg(e){const [s,m,v]=e.data,c=s&0xf0;if(c===0x90&&v>0){S.keys.add(m);S.down.add(m);S.chord=Math.max(S.chord,S.down.size);S.soft=Math.min(S.soft,v);S.loud=Math.max(S.loud,v);$('now').hidden=false;$('now').textContent=NAMES[m%12];const k=key(m);k&&k.classList.add('hit','seen');draw()}
 else if(c===0x80||(c===0x90&&v===0)){S.down.delete(m);const k=key(m);k&&k.classList.remove('hit')}
 else if(c===0xb0&&m===64&&v>0&&!S.pedal){S.pedal=true;draw()}}
-$('start').onclick=async()=>{if(!navigator.requestMIDIAccess){S.api=false;return draw()}
+const example=location.hash==='#example',pretend=()=>{const p={name:'Pretend piano',state:'connected'},a={inputs:new Map([[1,p]])};setTimeout(()=>[[144,60,30],[144,64,90],[144,67,112],[176,64,127],[128,60,0]].forEach(d=>p.onmidimessage({data:d})),50);return a};
+$('start').onclick=async()=>{if(!example&&!navigator.requestMIDIAccess){S.api=false;return draw()}
 $('start').textContent='Start again';$('head').textContent='Asking to use your piano.';$('msg').textContent='If a box appears, choose Allow. If nothing happens, reload the page and press Start once more.';
-try{const a=await navigator.requestMIDIAccess();S.api=true;const hook=()=>{const l=[...a.inputs.values()].filter(p=>p.state!=='disconnected');l.forEach(p=>p.onmidimessage=msg);S.ports=l.map(p=>p.name||'unnamed piano');draw()};a.onstatechange=hook;hook();$('start').hidden=true}
+try{const a=example?pretend():await navigator.requestMIDIAccess();S.api=true;const hook=()=>{const l=[...a.inputs.values()].filter(p=>p.state!=='disconnected');l.forEach(p=>p.onmidimessage=msg);S.ports=l.map(p=>p.name||'unnamed piano');if(!l.length){S.down.clear();$('kb').querySelectorAll('.hit').forEach(k=>k.classList.remove('hit'))}draw()};a.onstatechange=hook;hook();$('start').hidden=true}
 catch(e){S.api=false;S.err='The browser said: '+(e&&e.name||'unknown error')+'. If it asked for permission and you said no, reload and allow it.';draw()}};
 const report=()=>{let store=false;try{localStorage.setItem('pc','1');store=localStorage.getItem('pc')==='1';localStorage.removeItem('pc')}catch(e){}
-return['Piano check',`Can listen for a piano: ${S.api?'yes':'no'}`,`Piano: ${S.ports.join(', ')||'none'}`,`Different keys: ${S.keys.size}`,`Most keys at once: ${S.chord}`,`Softest and loudest: ${S.keys.size?`${S.soft} and ${S.loud}`:'nothing heard'}`,`Pedal: ${S.pedal?'yes':'not heard'}`,`Secure address: ${self.isSecureContext?'yes':'no'}`,`Can keep the screen on: ${'wakeLock' in navigator?'yes':'no'}`,`Can save on this device: ${store?'yes':'no'}`,`Screen: ${innerWidth} by ${innerHeight}`,...(S.err?[S.err]:[])].join('\n')};
-$('copy').onclick=async()=>{const t=report();try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch(e){$('note').hidden=false;$('note').style.whiteSpace='pre-line';$('note').textContent=t}};
+return[example?'Piano check, example only':'Piano check',`Can listen for a piano: ${S.api?'yes':'no'}`,`Piano: ${S.ports.join(', ')||'none'}`,`Different keys: ${S.keys.size}`,`Most keys at once: ${S.chord}`,`Softest and loudest: ${S.keys.size?`${S.soft} and ${S.loud}`:'nothing heard'}`,`Pedal: ${S.pedal?'yes':'not heard'}`,`Secure address: ${self.isSecureContext?'yes':'no'}`,`Can keep the screen on: ${'wakeLock' in navigator?'yes':'no'}`,`Can save on this device: ${store?'yes':'no'}`,`Screen: ${innerWidth} by ${innerHeight}, ${innerWidth>innerHeight?'landscape':'portrait'}`,...(S.err?[S.err]:[])].join('\n')};
+$('copy').onclick=async()=>{const t=report();try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch(e){$('list').hidden=true;$('note').hidden=false;$('note').style.whiteSpace='pre-line';$('note').textContent='Copying is blocked here. Take a screenshot, or select this:\n\n'+t}};
 }</script></body></html>
