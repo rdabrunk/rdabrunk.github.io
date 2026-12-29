@@ -1,5 +1,5 @@
 // Reading by landmarks and gaps: what to say about a note, which gaps slow you down, and bars nobody has seen before.
-import { letter, line, pitch } from './staff.js';
+import { letter, line, pitch, parse } from './staff.js';
 import { suggest } from './fingers.js';
 const GAP = ['the same note', 'a step', 'a third', 'a fourth', 'a fifth', 'a sixth', 'a seventh', 'an octave'];
 const MANY = ['Repeated notes', 'Steps', 'Thirds', 'Fourths', 'Fifths', 'Sixths', 'Sevenths', 'Octaves'];
@@ -32,7 +32,12 @@ export function forget(stats) { for (const e of Object.values(stats)) for (const
 
 const CHORDS = { I: 0, ii: 1, IV: 3, V: 4, vi: 5 }, RHYTHMS = [[4, 4, 4, 4], [2, 4, 4], [4, 4, 2], [4, 8, 8, 2], [2, 8, 8, 4], [4, 4, 8, 8, 4]];
 const name = d => `${letter(d)}${Math.floor(d / 7)}`;
-export function fresh(lean = null, random = Math.random) {
+export function fresh(lean = null, random = Math.random) { // of a few tries, keep the one the hands get around most easily
+  let best = null, least = Infinity;
+  for (let k = 0; k < 8 && least > 3; k++) { const x = compose(lean, random), l = parse(x).notes, c = l.filter(n => n.moved).length + 4 * l.filter(n => n.from && n.from.f === n.f && n.gap).length; if (c < least) { least = c; best = x; } }
+  return best;
+}
+function compose(lean, random) {
   const pick = a => a[Math.floor(random() * a.length)], base = [0.2, 4, 3, 1.4, 1.4, 0.6, 0, 0.4];
   const draw = (from, lo, hi, ok, dir) => {
     const c = []; for (let d = lo; d <= hi; d++) { const g = Math.abs(d - from); if (g > 7 || !ok(d)) continue; let w = base[g] * (g === lean ? 3 : 1) * (Math.sign(d - from) === dir ? 0.7 : 1); w *= 1 + (hi - lo) / 2 / (2 + Math.abs(d - (lo + hi) / 2)) / 3; if (w) c.push([d, w]); }

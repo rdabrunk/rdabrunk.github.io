@@ -41,7 +41,7 @@ export class Staff {
     const W = shape === 'wide' ? 92 : 62, rows = Math.ceil(bars / per), out = [];
     // Leave room above and below for ledger lines
     const top = Math.max(38, ...notes.filter(n => n.h === 'R').map(n => n.at)), low = Math.min(18, ...notes.filter(n => n.h === 'L').map(n => n.at));
-    const room = notes.some(n => n.f) ? 2 : 0, above = (top - 38) / 2 + 2.6 + room, gap = 6.5, below = (18 - low) / 2 + 2.6 + room, H = above + 4 + gap + 4 + below;
+    const room = notes.some(n => n.f) ? 2.6 : 0, above = (top - 38) / 2 + 2.6 + room, gap = 6.5, below = (18 - low) / 2 + 2.6 + room, H = above + 4 + gap + 4 + below;
     const g = (name, x, y, attrs = '') => `<g${attrs}><path transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(.004 -.004)" d="${GLYPHS[name]}"/></g>`;
     const ln = (x1, y1, x2, y2, w) => `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke-width="${w}"/>`;
     this.heads = new Map(); const y0 = r => r * (H + 1.5) + above;
