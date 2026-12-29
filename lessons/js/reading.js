@@ -35,15 +35,16 @@ export function fresh(lean = null, random = Math.random) {
   const pick = a => a[Math.floor(random() * a.length)], base = [0.2, 4, 3, 1.4, 1.4, 0.6, 0, 0.4];
   const draw = (from, lo, hi, ok, dir) => {
     const c = []; for (let d = lo; d <= hi; d++) { const g = Math.abs(d - from); if (g > 7 || !ok(d)) continue; let w = base[g] * (g === lean ? 3 : 1) * (Math.sign(d - from) === dir ? 0.7 : 1); w *= 1 + (hi - lo) / 2 / (2 + Math.abs(d - (lo + hi) / 2)) / 3; if (w) c.push([d, w]); }
-    if (!c.length) return from; let r = random() * c.reduce((s, x) => s + x[1], 0); for (const [d, w] of c) if ((r -= w) <= 0) return d; return c.at(-1)[0];
+    if (!c.length) { for (let g = 1; g <= hi - lo; g++) for (const d of [from - g, from + g]) if (d >= lo && d <= hi && ok(d)) return d; return from; } let r = random() * c.reduce((s, x) => s + x[1], 0); for (const [d, w] of c) if ((r -= w) <= 0) return d; return c.at(-1)[0];
   };
   const plan = ['I', pick(['vi', 'IV', 'ii']), 'V', 'I'], music = []; let r = pick([32, 35, 28]), l = pick([24, 21]), dir = 0;
   plan.forEach((ch, b) => {
-    const tone = d => [0, 2, 4].includes((((d - CHORDS[ch]) % 7) + 7) % 7), root = d => (((d - CHORDS[ch]) % 7) + 7) % 7 === 0, end = b === 3;
+    const tone = d => [0, 2, 4].includes((((d - CHORDS[ch]) % 7) + 7) % 7), rootOf = (c, d) => (((d - CHORDS[c]) % 7) + 7) % 7 === 0, root = d => rootOf(ch, d), end = b === 3;
     const beats = end ? pick([[2, 2], [4, 4, 2]]) : pick(RHYTHMS); let t = 0; const R = beats.map((v, i) => {
       const strong = Math.abs(t * 2 - Math.round(t * 2)) < 1e-6; t += 1 / v; if (!b && !i) return `${name(r)}/${v}`;
       const last = end && i === beats.length - 1, d = draw(r, 28, 39, last ? x => x % 7 === 0 || x % 7 === 2 || x % 7 === 4 : strong ? tone : () => true, dir); dir = Math.sign(d - r); r = d; return `${name(d)}/${v}`; });
-    const lo = b ? draw(l, 18, 27, root, 0) : l % 7 === 0 ? l : 21; l = lo; const split = !end && random() < 0.6, up = split ? draw(l, 18, 27, d => tone(d) && d !== l, 0) : l;
+    const lo = b ? draw(l, 18, 27, root, 0) : l % 7 === 0 ? l : 21; l = lo; const split = !end && random() < 0.6, reach = d => end || [18, 19, 20, 21, 22, 23, 24, 25, 26, 27].some(x => rootOf(plan[b + 1], x) && Math.abs(x - d) < 6); // never strand the bass a seventh from the next chord
+    const up = split ? draw(l, 18, 27, d => tone(d) && d !== l && reach(d), 0) : l;
     const L = split ? `${name(l)}/2 ${name(up)}/2` : `${name(l)}/1`; l = up; music.push({ R: R.join(' '), L });
   });
   return { music };
