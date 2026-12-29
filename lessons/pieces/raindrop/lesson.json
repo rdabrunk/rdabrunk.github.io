@@ -1,0 +1,24 @@
+{
+  "title": "Chopin, “Raindrop” Prelude",
+  "by": "Chopin",
+  "key": "D♭ major",
+  "free": [[3.75, 4]],
+  "credit": "Chopin, Op. 28 No. 15, bars 1 to 8. Notes from the Mutopia Project, typeset by Magnus Lewis-Smith, public domain (CC0 1.0). One note in bar 8 corrected from the first editions.",
+  "steps": [
+    { "title": "A note that stays", "hand": "L", "bars": [1, 2], "mark": 56,
+      "text": "The left hand keeps coming back to A♭ while the chords around it change. Play it alone and keep the A♭ softest. The page waits for you." },
+    { "title": "Home, then away", "bars": [1, 2],
+      "text": "Bar 1 is D♭, home. In bar 2 the left hand takes E♭ and G♭ and the tune takes C. With the same A♭, that makes A♭7. Hold each chord and listen for the pull back.",
+      "drills": [{ "say": "D♭", "notes": ["D♭", "F", "A♭"] }, { "say": "A♭7", "notes": ["A♭", "C", "E♭", "G♭"] }, { "say": "D♭", "notes": ["D♭", "F", "A♭"] }] },
+    { "title": "The tune is a chord, then a scale", "hand": "R", "bars": [1, 4],
+      "text": "The first three notes spell D♭ from the top: F, D♭, A♭. Then it climbs one step at a time to G♭. The small notes in bar 4 circle E♭. Take them slowly, in any rhythm." },
+    { "title": "Two layers", "hand": "both", "bars": [1, 4],
+      "text": "In bars 3 and 4 the lower voice climbs onto the top staff, stems down. Keep it under the tune. kno’s right hand carries two layers too, from bar 4 of “Beauty and the Beast”." },
+    { "title": "Find what changed", "hand": "both", "bars": [5, 8],
+      "text": "Bars 5 to 8 look like bars 1 to 4 again. Two places differ. Find them before you play.",
+      "answer": "Beat 4 of bar 5 keeps only the A♭. Bar 8 drops the turn, stays on the D♭ chord, and leads on with C and D♭." },
+    { "title": "From Chopin to kno", "bars": [8, 8],
+      "text": "In Chopin’s A♭7, the C pulls up to D♭. Bar 8 of kno’s “Beauty and the Beast” already has the D♭ there instead: A♭9sus4. Play both. One pulls, the other floats.",
+      "drills": [{ "say": "A♭7", "notes": ["A♭", "C", "E♭", "G♭"] }, { "say": "A♭9sus4", "notes": ["A♭", "D♭", "E♭", "G♭", "B♭"] }, { "say": "Home", "notes": ["D♭", "F", "A♭"] }] }
+  ]
+}

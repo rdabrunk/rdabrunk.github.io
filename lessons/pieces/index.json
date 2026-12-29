@@ -1,0 +1,23 @@
+[
+  { "skill": "Reading the staff", "why": "The rest of the path stands on this, so a few fresh bars come back before every piece.",
+    "prep": { "id": "landmarks", "kind": "Reading", "title": "Landmarks and gaps", "ready": true, "note": "A handful of notes you know by sight, and the distance to the next one." },
+    "piece": { "id": "gymnopedie", "by": "Satie", "title": "Gymnopédie No. 1, the opening", "note": "Two sharps, very slow. Soft seventh chords and long pedal, close to kno’s color." } },
+  { "skill": "Running notes over a steady bass", "why": "“Part of Your World” opens this way.",
+    "prep": { "id": "shapes", "kind": "Reading", "title": "Chords as shapes", "note": "See a broken chord as one shape instead of three notes." },
+    "piece": { "id": "limpid", "by": "Burgmüller", "title": "The Limpid Stream", "note": "One sharp. The right hand flows in triplets." } },
+  { "skill": "Two voices in one hand", "why": "kno’s right hand does this from bar 4 of “Beauty and the Beast”.",
+    "prep": { "id": "holdmove", "kind": "Practice", "title": "Hold one, move one", "note": "One finger stays down and sings while the others move." },
+    "piece": { "id": "foreign", "by": "Schumann", "title": "Of Foreign Lands and Peoples", "note": "One sharp. Easy to read, harder to balance." } },
+  { "skill": "Reading in D♭", "why": "The key of kno’s “Beauty and the Beast”.",
+    "prep": { "id": "flats", "kind": "Theory", "title": "Five flats under your hands", "note": "Why F and C are the only white keys, and where your thumbs live." },
+    "piece": { "id": "raindrop", "by": "Chopin", "title": "“Raindrop” Prelude, the opening", "ready": true, "note": "Eight slow bars. Ends on the chord kno uses in bar 8." } },
+  { "skill": "A bass line that walks", "why": "The bass of “Beauty and the Beast” climbs five steps in five bars.",
+    "prep": { "id": "turning", "kind": "Theory", "title": "Turning chords over", "note": "How the same chord gets a different note in the bass." },
+    "piece": { "id": "cminor", "by": "Chopin", "title": "Prelude in C minor", "note": "Three flats. Thirteen slow bars of full chords." } },
+  { "skill": "Big soft chords", "why": "A♭9sus4, from bar 8 of “Beauty and the Beast”, is one of these.",
+    "prep": { "id": "leaning", "kind": "Theory", "title": "Sevenths, ninths and leaning notes", "note": "What each added note does to a plain chord." },
+    "piece": { "id": "traumerei", "by": "Schumann", "title": "Träumerei", "note": "One flat, and four voices at once." } },
+  { "skill": "All of it, with pedal", "why": "D♭ again, with a long tune over wide chords.",
+    "prep": { "id": "pedal", "kind": "Practice", "title": "Wide left hand, clean pedal", "note": "Let the foot hold what the hand can’t." },
+    "piece": { "id": "consolation", "by": "Liszt", "title": "Consolation No. 3", "note": "Five flats. The goal of the path." } }
+]

@@ -1,0 +1,25 @@
+{
+  "kind": "reading",
+  "title": "Landmarks and gaps",
+  "by": "Reading the staff",
+  "credit": "Exercises written for this app. The last step is the opening tune of Satie’s Gymnopédie No. 1 (1888), from the Mutopia Project, typeset by Evin Robertson, public domain (CC0 1.0).",
+  "steps": [
+    { "title": "The staff is a mirror",
+      "text": "Middle C sits between the staves, and both sides mirror it. A fifth up is G, where the treble clef curls. A fifth down is F, between the bass clef’s dots. Three spaces into either staff is C again.",
+      "music": [{ "R": "C4/2 G4/2" }, { "L": "C4/2 F3/2" }, { "R": "C4/2 C5/2" }, { "L": "C4/2 C3/2" }] },
+    { "title": "Read the gap, not the letter",
+      "text": "Start from G, then stop naming notes. Line to the next space is a step. Line to the next line, or space to the next space, is a third. Follow the shape with your hand.",
+      "music": [{ "R": "G4/4 A4/4 B4/4 G4/4" }, { "R": "A4/4 C5/4 B4/2" }, { "R": "C5/4 A4/4 B4/4 G4/4" }, { "R": "A4/4 F4/4 G4/2" }] },
+    { "title": "Odd gaps stay, even gaps switch",
+      "text": "Thirds, fifths and sevenths stay on the same kind of place, line to line or space to space. Steps, fourths, sixths and octaves switch. A fifth skips exactly one line or one space.",
+      "music": [{ "R": "G4/4 D5/4 C5/4 G4/4" }, { "R": "G4/4 C5/4 A4/2" }, { "R": "A4/4 E5/4 D5/4 G4/4" }, { "R": "C5/4 F4/4 G4/2" }] },
+    { "title": "The same bars, upside down",
+      "text": "The bass staff needs no new rules. These are the last four bars in the mirror: every gap is the same size and goes the other way. Start from F.",
+      "music": [{ "L": "F3/4 B2/4 C3/4 F3/4" }, { "L": "F3/4 C3/4 E3/2" }, { "L": "E3/4 A2/4 B2/4 F3/4" }, { "L": "C3/4 G3/4 F3/2" }] },
+    { "title": "Bars you’ve never seen", "make": true,
+      "text": "These are made fresh each time, so memory can’t help. Find the nearest landmark, then follow the gaps. Take one hand first if you like. There’s no clock." },
+    { "title": "Your first piece, already", "time": [3, 4], "sharps": 2, "quiet": true,
+      "text": "This is the tune of Satie’s Gymnopédie No. 1. The two sharps raise every F and C. It starts on the top line, F♯, and after that it’s one third, two fourths, and steps.",
+      "music": [{ "R": "r/4 F5/4 A5/4" }, { "R": "G5/4 F5/4 C5/4" }, { "R": "B4/4 C5/4 D5/4" }, { "R": "A4/2." }] }
+  ]
+}

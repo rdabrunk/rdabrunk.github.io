@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Piano lessons</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="path" class="screen" hidden>
+  <header><h1>Toward kno’s playing</h1><button id="connect" class="quiet" type="button">Connect piano</button></header>
+  <ol id="pieces"></ol>
+  <footer><button id="keys" class="link" type="button">Choose piano keys for Again and Next</button></footer>
+</div>
+<div id="lesson" class="screen" hidden>
+  <header>
+    <a id="back" class="quiet" href="#/">Pieces</a>
+    <p id="name"></p>
+    <nav id="steps" aria-label="Steps"></nav>
+    <button id="connect2" class="quiet" type="button">Connect piano</button>
+  </header>
+  <section id="words"><div><h2 id="title"></h2><p id="text"></p></div><div id="drills"></div></section>
+  <div id="score"></div>
+  <div id="strip" role="group" aria-label="Piano keys" hidden></div>
+  <footer>
+    <button id="again" type="button">Again</button>
+    <div class="group" id="hands" role="group" aria-label="Hands"><button data-h="L" type="button">Left</button><button data-h="both" type="button">Both</button><button data-h="R" type="button">Right</button></div>
+    <button id="hear" type="button">Hear it</button>
+    <button id="fresh" type="button" hidden>New bars</button>
+    <button id="names" type="button" aria-pressed="false" hidden>Names</button>
+    <button id="showkeys" type="button">Show keys</button>
+    <button id="answer" type="button" hidden>Show me</button>
+    <p id="heard" aria-live="off"></p>
+    <button id="next" class="main" type="button">Next</button>
+  </footer>
+  <p id="credit"></p>
+</div>
+<p id="say" role="status"></p>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
