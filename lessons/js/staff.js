@@ -51,6 +51,7 @@ export class Staff {
       out.push(ln(2, T, 2, B + 4, .18), `<path d="M1.6 ${T} C.2 ${T + 3} 1.9 ${T + 5} .5 ${(T + B + 4) / 2} C1.9 ${B - 1} .2 ${B + 1} 1.6 ${B + 4} C.7 ${B + 1} 2.3 ${B - 1.4} .5 ${(T + B + 4) / 2} C2.3 ${T + 5.4} .7 ${T + 3} 1.6 ${T}Z"/>`);
       out.push(g('clefG', 2.8, T + 3), g('clefF', 2.8, B + 1)); let x = 6.4;
       for (let i = 0; i < sharps; i++, x += 1.1) { out.push(g('sharp', x, T + 4 - ([38, 35, 39, 36, 33][i] - 30) / 2), g('sharp', x, B + 4 - ([24, 21, 25, 22, 19][i] - 18) / 2)); }
+      if (sharps) x += .4;
       if (!r) { for (const S of [T, B]) out.push(g(beats === 3 ? 'n3' : 'n4', x + .3, S + 2), g('n4', x + .3, S + 4)); x += 2.4; }
       const first = r * per + 1, last = Math.min(bars, first + per - 1), left = x + .8, bw = (W - 1 - left) / per;
       for (let b = first; b <= last; b++) {
