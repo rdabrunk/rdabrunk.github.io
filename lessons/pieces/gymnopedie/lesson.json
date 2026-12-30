@@ -1,0 +1,30 @@
+{
+  "title": "Satie, Gymnopédie No. 1",
+  "by": "Satie",
+  "key": "D major",
+  "sharps": 2,
+  "time": [3, 4],
+  "credit": "Satie, Gymnopédie No. 1 (1888), bars 1 to 12. Notes from the Mutopia Project, typeset by Evin Robertson, public domain (CC0 1.0). The finger numbers and the pedal line are our own suggestions.",
+  "steps": [
+    { "title": "Two sharps", "sharps": 2, "fingers": "all",
+      "text": "The two sharps raise every F and every C, so they aren’t marked again. This is D major. The thumb passes under after 3, as in “Moving the hand”, and a long finger lands on each black key. The left hand does the same on the way down.",
+      "music": [{"R": "D4/4-1 E4/4-2 F4/4-3 G4/4-1"}, {"R": "A4/4-2 B4/4-3 C5/4-4 D5/4-5"}, {"L": "D4/4-1 C4/4-2 B3/4-3 A3/4-1"}, {"L": "G3/4-2 F3/4-3 E3/4-4 D3/4-5"}] },
+    { "title": "New bars in this key", "make": true, "sharps": 2, "time": [3, 4],
+      "text": "Made fresh each time, now in D major with three beats to a bar. Find the nearest landmark, follow the gaps, and look out for F and C. Take one hand first if you like." },
+    { "title": "The tune", "hand": "R", "bars": [5, 12],
+      "text": "Nine notes, then an F♯ tied over four bars. The numbers show where the hand moves. For C♯, let the arm carry finger 2 down instead of stretching. At the end, 2 crosses over the thumb to F♯." },
+    { "title": "Low note, then chord", "hand": "L", "bars": [1, 4],
+      "text": "The low notes are G, on the bottom line, and D, under the first extra line. The chords sit on the top staff, but the left hand plays them too. Take the low note with 5, let go, and move up close to the keys. Touch all three keys, then press: 5, 3 and 1 both times." },
+    { "title": "What the low note does", "bars": [1, 2],
+      "text": "Alone, each chord is plain minor. The low note changes that: G under B minor makes Gmaj7, and D under F♯ minor makes Dmaj7. The soft edge in both is the seventh, one key below the name: F♯ in Gmaj7, C♯ in Dmaj7. Play all four and listen for it.",
+      "drills": [{ "say": "Bm", "notes": ["B", "D", "F♯"] }, { "say": "Gmaj7", "notes": ["G", "B", "D", "F♯"] }, { "say": "F♯m", "notes": ["F♯", "A", "C♯"] }, { "say": "Dmaj7", "notes": ["D", "F♯", "A", "C♯"] }] },
+    { "title": "Both hands", "hand": "both", "bars": [5, 8],
+      "text": "Beat 1 is the low note, beat 2 is the chord, and beat 3 is time to travel back down. Take one bar at a time, as slowly as the left hand needs. Keep the chords quieter than the tune." },
+    { "title": "Two hands, one key", "hand": "both", "bars": [8, 12],
+      "text": "The right hand’s F♯ is written to last four bars, but the left hand needs that key on beat 2. Play it, then let go in time. The left hand plays it again in every bar, and the pedal will cover the gap." },
+    { "title": "Let the pedal hold it", "hand": "L", "bars": [1, 4], "pedal": true,
+      "text": "Use the right pedal, heel on the floor. Press it just after the low note, and it keeps ringing while your hand travels. At the next low note, play first, then lift and press again. That clears the old chord and keeps the new note. Each notch in the line is one change." },
+    { "title": "The whole opening", "hand": "both", "bars": [1, 12], "pedal": true,
+      "text": "“Lent et douloureux” means slow and sorrowful, and pp is very soft. Settle the left hand and the foot in the first four bars, then let the tune in. kno’s “Beauty and the Beast” is marked “with pedal” too, so this foot work comes back." }
+  ]
+}

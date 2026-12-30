@@ -17,7 +17,7 @@ export function parse(step) {
         const m = /^(r|[A-G]\d)\/(\d+)(\.?)(?:-([1-5]))?$/.exec(tok); if (!m) throw new Error(`can't read ${tok}`);
         const d = (m[3] ? 1.5 : 1) / Number(m[2]);
         if (m[1] === 'r') rests.push({ time: t, h, d, bar: b + 1 });
-        else { const at = line(m[1]); notes.push({ t: String(Math.round(t * 1e4) / 1e4), time: t, h, d, bar: b + 1, beat: Math.round((t - b * len) * unit) + 1, at, p: pitch(at, sharps), grace: false, f: Number(m[4]) || 0 }); }
+        else { const at = line(m[1]); notes.push({ t: String(Math.round(t * 1e4) / 1e4), time: t, h, d, bar: b + 1, beat: Math.round((t - b * len) * unit) + 1, at, sharp: SHARPS.slice(0, sharps).includes(at % 7), p: pitch(at, sharps), grace: false, f: Number(m[4]) || 0 }); }
         t += d;
       }
       if (Math.abs(t - (b + 1) * len) > 1e-6) throw new Error(`bar ${b + 1} ${h} is ${t - b * len}, not ${len}`);
@@ -33,7 +33,7 @@ export function parse(step) {
 }
 
 export class Staff {
-  constructor(host) { this.host = host; this.marks = new Map(); this.names = false; this.fingers = 'some'; }
+  constructor(host) { this.host = host; this.marks = new Map(); this.names = false; this.fingers = 'some'; this.fingered = true; }
   load(step) { this.piece = parse(step); this.marks.clear(); this.shape = null; return this.piece.notes; }
   draw(shape) {
     if (shape === this.shape) return false;

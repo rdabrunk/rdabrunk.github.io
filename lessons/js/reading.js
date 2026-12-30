@@ -8,11 +8,12 @@ export const gapName = g => GAP[Math.abs(g)] || `${Math.abs(g) + 1} places`;
 
 // Told as a gap, so you still do the reading.
 export function hint(n, both = false) { // both: the two hands are waiting, so say which one is meant
+  const say = x => letter(x.at) + (x.sharp ? '♯' : ''), key = n.sharp ? ` The key makes it ${say(n)}.` : '';
   const hand = both ? `The ${n.h === 'L' ? 'left' : 'right'} hand` : 'This one';
-  if (n.from && n.bar - n.from.bar <= 1 && Math.abs(n.gap) <= 7) return n.gap === 0 ? `${hand} repeats the ${letter(n.from.at)} before it.` : `${hand} goes ${n.gap > 0 ? 'up' : 'down'} ${gapName(n.gap)} from the ${letter(n.from.at)} before it.`;
+  if (n.from && n.bar - n.from.bar <= 1 && Math.abs(n.gap) <= 7) return n.gap === 0 ? `${hand} repeats the ${say(n.from)} before it.` : `${hand} goes ${n.gap > 0 ? 'up' : 'down'} ${gapName(n.gap)} from the ${say(n.from)} before it.${key}`;
   const [at, name] = MARKS.map(m => [...m, Math.abs(m[0] - n.at)]).sort((a, b) => a[2] - b[2])[0], g = n.at - at;
   const is = both ? `${hand}’s note is` : g ? 'It’s' : 'That’s';
-  return g ? `${is} ${gapName(g)} ${g > 0 ? 'above' : 'below'} ${name}.` : `${is} ${name}.`;
+  return g ? `${is} ${gapName(g)} ${g > 0 ? 'above' : 'below'} ${name}.${key}` : `${is} ${name}.${key}`;
 }
 // How each kind of gap went in one run. Only moments with a single note count, so the other hand can't blur it.
 export function tally(run, stats = {}) {
@@ -30,14 +31,17 @@ export function weakest(stats) {
 }
 export function forget(stats) { for (const e of Object.values(stats)) for (const k of ['n', 'slow', 'wrong']) e[k] /= 2; } // older runs count for less
 
-const CHORDS = { I: 0, ii: 1, IV: 3, V: 4, vi: 5 }, RHYTHMS = [[4, 4, 4, 4], [2, 4, 4], [4, 4, 2], [4, 8, 8, 2], [2, 8, 8, 4], [4, 4, 8, 8, 4]];
+const CHORDS = { I: 0, ii: 1, IV: 3, V: 4, vi: 5 }, RHYTHMS = { 4: [[4, 4, 4, 4], [2, 4, 4], [4, 4, 2], [4, 8, 8, 2], [2, 8, 8, 4], [4, 4, 8, 8, 4]], 3: [[4, 4, 4], [2, 4], [4, 2], [4, 4, 8, 8], [4, 4, 4]] };
+const ENDS = { 4: [[2, 2], [4, 4, 2]], 3: [[4, 2], ['2.']] }, long = v => (String(v).endsWith('.') ? 1.5 : 1) / parseInt(v, 10);
 const name = d => `${letter(d)}${Math.floor(d / 7)}`;
-export function fresh(lean = null, random = Math.random) { // of a few tries, keep the one the hands get around most easily
+// key: how many sharps, and beats in a bar. Bars are composed around C, then the whole thing moves to the new home note.
+export function fresh(lean = null, random = Math.random, { sharps = 0, time = [4, 4] } = {}) { // of a few tries, keep the one the hands get around most easily
   let best = null, least = Infinity;
-  for (let k = 0; k < 8 && least > 3; k++) { const x = compose(lean, random), l = parse(x).notes, c = l.filter(n => n.moved).length + 4 * l.filter(n => n.from && n.from.f === n.f && n.gap).length; if (c < least) { least = c; best = x; } }
+  for (let k = 0; k < 8 && least > 3; k++) { const x = compose(lean, random, sharps, time), l = parse(x).notes, c = l.filter(n => n.moved).length + 4 * l.filter(n => n.from && n.from.f === n.f && n.gap).length; if (c < least) { least = c; best = x; } }
   return best;
 }
-function compose(lean, random) {
+function compose(lean, random, sharps, time) {
+  const home = { 0: 0, 2: 1 }[sharps], put = d => name(d + home), beatsIn = time[0]; // C, or D one place higher
   const pick = a => a[Math.floor(random() * a.length)], base = [0.2, 4, 3, 1.4, 1.4, 0.6, 0, 0.4];
   const draw = (from, lo, hi, ok, dir) => {
     const c = []; for (let d = lo; d <= hi; d++) { const g = Math.abs(d - from); if (g > 7 || !ok(d)) continue; let w = base[g] * (g === lean ? 3 : 1) * (Math.sign(d - from) === dir ? 0.7 : 1); w *= 1 + (hi - lo) / 2 / (2 + Math.abs(d - (lo + hi) / 2)) / 3; if (w) c.push([d, w]); }
@@ -46,19 +50,19 @@ function compose(lean, random) {
   const plan = ['I', pick(['vi', 'IV', 'ii']), 'V', 'I'], music = []; let r = pick([32, 35, 28]), l = pick([24, 21]), dir = 0;
   plan.forEach((ch, b) => {
     const tone = d => [0, 2, 4].includes((((d - CHORDS[ch]) % 7) + 7) % 7), rootOf = (c, d) => (((d - CHORDS[c]) % 7) + 7) % 7 === 0, root = d => rootOf(ch, d), end = b === 3;
-    const beats = end ? pick([[2, 2], [4, 4, 2]]) : pick(RHYTHMS); let t = 0; const R = beats.map((v, i) => {
-      const strong = Math.abs(t * 2 - Math.round(t * 2)) < 1e-6; t += 1 / v; if (!b && !i) return `${name(r)}/${v}`;
-      const last = end && i === beats.length - 1, d = draw(r, 28, 39, last ? x => x % 7 === 0 || x % 7 === 2 || x % 7 === 4 : strong ? tone : () => true, dir); dir = Math.sign(d - r); r = d; return `${name(d)}/${v}`; });
+    const beats = pick((end ? ENDS : RHYTHMS)[beatsIn]); let t = 0; const R = beats.map((v, i) => {
+      const strong = Math.abs(t * 2 - Math.round(t * 2)) < 1e-6; t += long(v); if (!b && !i) return `${put(r)}/${v}`;
+      const last = end && i === beats.length - 1, d = draw(r, 28, 39, last ? x => x % 7 === 0 || x % 7 === 2 || x % 7 === 4 : strong ? tone : () => true, dir); dir = Math.sign(d - r); r = d; return `${put(d)}/${v}`; });
     const lo = b ? draw(l, 18, 27, root, 0) : l % 7 === 0 ? l : 21; l = lo; const split = !end && random() < 0.6, reach = d => end || [18, 19, 20, 21, 22, 23, 24, 25, 26, 27].some(x => rootOf(plan[b + 1], x) && Math.abs(x - d) < 6); // never strand the bass a seventh from the next chord
     const up = split ? draw(l, 18, 27, d => tone(d) && d !== l && reach(d), 0) : l;
-    const L = split ? `${name(l)}/2 ${name(up)}/2` : `${name(l)}/1`; l = up; music.push({ R: R.join(' '), L });
+    const L = split ? `${put(l)}/2 ${put(up)}/${beatsIn === 3 ? 4 : 2}` : `${put(l)}/${beatsIn === 3 ? '2.' : 1}`; l = up; music.push({ R: R.join(' '), L });
   });
-  return { music: fingered(music), loose: true };
+  return { music: fingered(music, sharps), loose: true, ...(sharps ? { sharps } : {}), ...(beatsIn === 4 ? {} : { time }) };
 }
-function fingered(music) { // add suggested fingers to each hand's line
+function fingered(music, sharps = 0) { // add suggested fingers to each hand's line
   const out = music.map(b => ({ ...b }));
   for (const h of ['R', 'L']) {
-    const all = music.flatMap((b, i) => (b[h] || '').split(' ').filter(t => t && t[0] !== 'r').map(t => ({ i, t, at: line(t.slice(0, 2)), p: pitch(line(t.slice(0, 2))), d: 1 / Number(t.split('/')[1]) }))), f = suggest(all, h); let k = 0;
+    const all = music.flatMap((b, i) => (b[h] || '').split(' ').filter(t => t && t[0] !== 'r').map(t => ({ i, t, at: line(t.slice(0, 2)), p: pitch(line(t.slice(0, 2)), sharps), d: long(t.split('/')[1]) }))), f = suggest(all, h); let k = 0;
     out.forEach(b => { if (b[h]) b[h] = b[h].split(' ').map(t => (t[0] === 'r' ? t : `${t}-${f[k++]}`)).join(' '); });
   }
   return out;

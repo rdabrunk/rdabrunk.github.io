@@ -4,7 +4,7 @@
     "piece": { "id": "moving", "kind": "Practice", "title": "Moving the hand", "ready": true, "note": "What to do when the tune runs past your five fingers." } },
   { "skill": "Reading the staff", "why": "The rest of the path stands on this, so a few fresh bars come back before every piece.",
     "prep": { "id": "landmarks", "kind": "Reading", "title": "Landmarks and gaps", "ready": true, "note": "A handful of notes you know by sight, and the distance to the next one." },
-    "piece": { "id": "gymnopedie", "by": "Satie", "title": "Gymnopédie No. 1, the opening", "note": "Two sharps, very slow. Soft seventh chords and long pedal, close to kno’s color." } },
+    "piece": { "id": "gymnopedie", "by": "Satie", "title": "Gymnopédie No. 1, the opening", "ready": true, "note": "Two sharps, very slow. A low note, a soft chord, and the pedal that joins them." } },
   { "skill": "Running notes over a steady bass", "why": "“Part of Your World” opens this way.",
     "prep": { "id": "shapes", "kind": "Reading", "title": "Chords as shapes", "note": "See a broken chord as one shape instead of three notes." },
     "piece": { "id": "limpid", "by": "Burgmüller", "title": "The Limpid Stream", "note": "One sharp. The right hand flows in triplets." } },

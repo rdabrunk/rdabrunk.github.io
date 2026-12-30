@@ -36,7 +36,7 @@ h1,h2{font-family:var(--serif);font-weight:400;line-height:1.15;text-wrap:balanc
 #score g.n.want,#score g.n.want *{color:var(--mark);fill:var(--mark)}
 #score g.n.done,#score g.n.done *{color:light-dark(#1f8f88,#4fc4b8);fill:light-dark(#1f8f88,#4fc4b8)}
 #score g.n.point,#score g.n.point *{color:light-dark(#b0651a,#f0b25c);fill:light-dark(#b0651a,#f0b25c)}
-#score .name{display:none;fill:var(--teal);font-family:inherit;font-weight:600}#score .named .name{display:block}#score .finger{display:none;fill:var(--ink)}#score [data-fingers=all] .finger,#score [data-fingers=some] .finger.moved{display:block}#score svg.fresh{padding:0 6px}
+#score .name{display:none;fill:var(--teal);font-family:inherit;font-weight:600}#score .named .name{display:block}#score .finger{display:none;fill:var(--ink)}#score [data-fingers=all] .finger,#score [data-fingers=some] .finger.moved{display:block}#score .ped{display:none}#score .foot .ped{display:block;color:var(--teal)}#score svg.fresh{padding:0 6px}
 #strip{position:relative;height:150px;flex:none;margin:6px 0;touch-action:none;-webkit-user-select:none;user-select:none}
 #strip button{position:absolute;top:0;height:100%;padding:0;min-height:0;border-radius:0 0 7px 7px;border:1px solid #9fb5b1;background:#fff}
 #strip .bk{height:60%;background:#152c2f;border-color:#152c2f;z-index:1}#strip .on{background:#ff7a5f}
@@ -46,5 +46,6 @@ h1,h2{font-family:var(--serif);font-weight:400;line-height:1.15;text-wrap:balanc
 #heard{flex:1;font-weight:600;color:var(--teal);text-align:right;white-space:nowrap;overflow:hidden}
 #credit{font-size:12.5px;line-height:1.3;color:var(--soft)}
 #path~#say:empty{display:none}#lesson #say{min-height:26px;font-weight:600;font-size:17px;color:var(--teal)}#path~#say{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:10px;max-width:min(92vw,620px);font-weight:500}
+@media (max-width:900px){#drills:has(:nth-child(4)){display:grid;grid-template-columns:auto auto}}
 @media (max-width:700px){#path{padding:16px 16px 80px}h1{font-size:28px}#pieces li{grid-template-columns:minmax(0,1fr)}#lesson{height:auto;min-height:100%}#lesson header,#lesson footer,#words{flex-wrap:wrap}#score{flex:none}#score svg{height:auto}#name{display:none}#heard{flex-basis:100%;order:9;text-align:left}}
 @media (orientation:landscape) and (max-height:900px) and (min-width:701px){#words{min-height:84px;padding:4px 0}#title{font-size:23px}#text{font-size:17px;max-width:110ch}#strip{height:120px}}

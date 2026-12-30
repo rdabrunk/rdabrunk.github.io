@@ -18,8 +18,8 @@ let page = score, names = false, made = null, keysOn = false, keysAsked = null, 
 const say = (t, secs = 6) => { clearTimeout(hush); $('say').textContent = t; if (t && secs) hush = setTimeout(() => { $('say').textContent = ''; }, secs * 1000); };
 const keep = () => { if (!save(data) && !warned) { warned = true; say('This browser isn’t saving your progress.'); } };
 const step = () => lesson.steps[n];
-const reading = () => lesson?.kind === 'reading';
-const called = p => noteName(p, step()?.sharps > 0);
+const drawn = (s = step()) => !!(s?.make || s?.music); // written as text and drawn here, not an engraved picture
+const called = p => noteName(p, (step()?.sharps ?? lesson?.sharps) > 0);
 const mine = () => (data.pieces[id] ||= { at: 0, seen: [] });
 
 /* ---- one step of a lesson ---- */
@@ -33,17 +33,17 @@ function show(k) {
     const b = el('button', { type: 'button', className: mine().seen.includes(i) ? 'seen' : '', ariaLabel: `Step ${i + 1}: ${x.title}`, onclick: () => show(i) });
     if (i === n) b.setAttribute('aria-current', 'step'); return b;
   }));
-  if (reading()) {
-    if (s.make) made ||= s.make === 'five' ? five() : fresh(weakest(data.reading ||= {})?.gap);
+  if (drawn()) {
+    if (s.make) made ||= s.make === 'five' ? five() : fresh(weakest(data.reading ||= {})?.gap, Math.random, s);
     page = staff; notes = staff.load(s.make ? made : s); hand = new Set(notes.map(x => x.h)).size > 1 ? 'both' : notes[0].h; $('hands').hidden = !s.make;
     score.shape = null; shape();
-  } else { page = score; notes = engraved; staff.shape = null; shape(); score.frame(s.bars); }
-  $('fresh').hidden = !s.make; $('names').hidden = !reading(); $('names').setAttribute('aria-pressed', names); staff.show(names); drawFingers();
+  } else { page = score; notes = engraved; staff.shape = null; score.pedal(!!s.pedal); shape(); score.frame(s.bars); }
+  $('fresh').hidden = !s.make; $('names').hidden = !drawn(); $('names').setAttribute('aria-pressed', names); staff.show(names); drawFingers();
   restart();
 }
 function drawFingers() {
   const own = step().fingers || 'some', all = own === 'none' ? fingersAsked === n : fingersAsked === null ? own === 'all' : fingersAsked !== false; // a step that asks you to choose starts without numbers
-  $('fingers').hidden = !reading(); $('fingers').setAttribute('aria-pressed', all); staff.number(all ? 'all' : own === 'none' ? 'none' : 'some');
+  $('fingers').hidden = !page.fingered; $('fingers').setAttribute('aria-pressed', all); page.number(all ? 'all' : own === 'none' ? 'none' : 'some');
 }
 function newBars() { quiet(); if (step().fingers === 'none') fingersAsked = null; made = null; const h = hand; show(n); hand = h; restart(); }
 const range = () => step().bars || [1, 99];
@@ -55,7 +55,7 @@ function restart() {
   drawDrills(); drawKeys(); want();
 }
 function drawKeys() {
-  keysOn = keysAsked ?? (reading() && !connected);
+  keysOn = keysAsked ?? (drawn() && !connected);
   $('strip').hidden = !keysOn; $('showkeys').setAttribute('aria-pressed', keysOn);
   if (!keysOn) return keys.lift();
   const d = step().drills; keys.latch = !!d; keys.lift();
@@ -100,7 +100,7 @@ function press(p) {
   if (p === data.keys.next) return step().make ? newBars() : forward();
   if (stop || !run) return;
   const r = run.press(p);
-  if (r.kind === 'wrong') return say(`That was ${called(p)}. ${reading() ? hint([...r.want].sort((a, b) => Math.abs(a.p - p) - Math.abs(b.p - p))[0], new Set(r.want.map(x => x.h)).size > 1) : `The page has ${[...new Set(r.want.map(x => called(x.p)))].join(' and ')}.`}`, reading() ? 0 : 4);
+  if (r.kind === 'wrong') return say(`That was ${called(p)}. ${drawn() ? hint([...r.want].sort((a, b) => Math.abs(a.p - p) - Math.abs(b.p - p))[0], new Set(r.want.map(x => x.h)).size > 1) : `The page has ${[...new Set(r.want.map(x => called(x.p)))].join(' and ')}.`}`, drawn() ? 0 : 4);
   if (r.notes) { say(''); r.notes.forEach(x => page.set(x, 'done')); }
   r.kind === 'finished' ? finish() : want();
 }
@@ -148,7 +148,7 @@ async function lessonScreen(to) {
   if (id !== to) {
     const l = await get('lesson.json'); let m = [];
     if (l.kind !== 'reading') [m] = await Promise.all([get('notes.json'), score.load(base)]);
-    lesson = l; id = to; keysAsked = null; fingersAsked = null; made = null; notes = engraved = prepare(m);
+    lesson = l; id = to; keysAsked = null; fingersAsked = null; made = null; notes = engraved = prepare(m, l.time);
   }
   $('path').hidden = true; $('lesson').hidden = false;
   $('name').textContent = lesson.title; $('words').after($('say')); $('credit').textContent = lesson.credit; document.title = lesson.title;

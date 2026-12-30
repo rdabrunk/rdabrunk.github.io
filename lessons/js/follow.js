@@ -1,6 +1,8 @@
 // Follows what you play against the printed notes. It waits for you, and knows nothing about the page or the piano.
 const num = t => { const [a, b = 1] = String(t).split('/').map(Number); return a / b; };
-export const prepare = raw => raw.map((n, i) => ({ ...n, i, time: num(n.t), grace: !!n.g, bar: Math.floor(num(n.t)) + 1, beat: Math.floor((num(n.t) % 1) * 4 + 1e-6) + 1 }));
+export const prepare = (raw, [beats, unit] = [4, 4]) => raw.map((n, i) => {
+  const time = num(n.t), bar = Math.floor(time * unit / beats + 1e-6); return { ...n, i, time, grace: !!n.g, bar: bar + 1, beat: Math.floor(time * unit - bar * beats + 1e-6) + 1 };
+});
 
 export class Follower {
   // free: stretches of time, such as an ornament, where the two hands needn't line up

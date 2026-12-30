@@ -1,18 +1,18 @@
 // Draws the printed music and colours notes on it. Each shape (tall, wide) is engraved ahead of time.
 const NS = 'http://www.w3.org/2000/svg';
 export class Score {
-  constructor(host) { this.host = host; this.marks = new Map(); }
+  constructor(host) { this.host = host; this.marks = new Map(); this.fingers = 'some'; this.foot = false; }
   async load(base) {
     const get = f => fetch(`${base}/${f}`, { cache: 'no-cache' });
     const [tall, wide, bars] = await Promise.all([get('tall.svg').then(r => r.text()), get('wide.svg').then(r => r.text()), get('bars.json').then(r => r.json())]);
-    this.art = { tall, wide }; this.bars = bars; this.shape = null;
+    this.fingered = /class="finger/.test(tall); this.art = { tall, wide }; this.bars = bars; this.shape = this.range = null; this.marks.clear();
   }
   draw(shape) {
     if (shape === this.shape) return false;
     this.shape = shape; this.host.innerHTML = this.art[shape]; this.svg = this.host.querySelector('svg');
     this.svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
     this.svg.setAttribute('role', 'img'); this.svg.setAttribute('aria-label', 'Sheet music');
-    this.heads = new Map();
+    this.svg.dataset.fingers = this.fingers; this.svg.classList.toggle('foot', this.foot); this.heads = new Map();
     for (const g of this.svg.querySelectorAll('g.n')) {
       const k = `${g.dataset.t}|${g.dataset.g}|${g.dataset.p}`; this.heads.set(k, [...(this.heads.get(k) || []), g]);
     }
@@ -29,6 +29,8 @@ export class Score {
   }
   set(n, c) { this.paint(Score.key(n), c); }
   clear() { for (const k of [...this.marks.keys()]) this.paint(k, null); }
+  number(which) { this.fingers = which; if (this.svg) this.svg.dataset.fingers = which; } // all, some (only where the hand moves) or none
+  pedal(on) { this.foot = on; this.svg?.classList.toggle('foot', on); }
   frame(range) { // a tint behind the bars you're working on
     this.range = range; this.band.replaceChildren();
     const rows = [];
